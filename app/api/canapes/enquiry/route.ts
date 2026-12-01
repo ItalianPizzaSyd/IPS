@@ -19,6 +19,8 @@ type Enquiry = {
   guestCount?: unknown;
   packageId?: unknown;
   canapeIds?: unknown;
+  extraTraditional?: unknown;
+  extraPremium?: unknown;
   message?: unknown;
   terms?: unknown;
 };
@@ -45,6 +47,8 @@ export async function POST(request: Request) {
   const guestCount = Number(enquiry.guestCount);
   const packageId = asText(enquiry.packageId);
   const canapeIds = enquiry.canapeIds;
+  const extraTraditional = Number(enquiry.extraTraditional ?? 0);
+  const extraPremium = Number(enquiry.extraPremium ?? 0);
 
   if (
     !name ||
@@ -57,12 +61,16 @@ export async function POST(request: Request) {
     !address ||
     address.length > 300 ||
     !Number.isInteger(guestCount) ||
-    guestCount < 1 ||
+    guestCount < 30 ||
     !Object.prototype.hasOwnProperty.call(packages, packageId) ||
     !Array.isArray(canapeIds) ||
     canapeIds.length !== 5 ||
     !canapeIds.every((id) => typeof id === "string") ||
     new Set(canapeIds).size !== canapeIds.length ||
+    !Number.isInteger(extraTraditional) ||
+    extraTraditional < 0 ||
+    !Number.isInteger(extraPremium) ||
+    extraPremium < 0 ||
     typeof enquiry.terms !== "boolean" ||
     !enquiry.terms ||
     message.length > 3000
@@ -120,6 +128,8 @@ export async function POST(request: Request) {
     guestCount: String(guestCount),
     package: selectedPackage.label,
     canapes: canapeNames,
+    additionalTraditional: `${extraTraditional} at $5.00 each per guest`,
+    additionalPremium: `${extraPremium} at $7.50 each per guest`,
     message,
     terms: "I have read and I consent",
   });

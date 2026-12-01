@@ -166,7 +166,7 @@
     "description": "Forcaccia, Mortadella,  Stracciatella chesse, Sundried tomato, Pesto",
     "price": 8,
     "category": "FOCACCIA",
-    "image": "/wep_files/placeholder-food.svg"
+    "image": "/focaccia-mortadella.webp"
   },
   {
     "id": "k25",
@@ -174,7 +174,7 @@
     "description": "Focaccia, Ham,  Provolone cheese, Sundried tomato, Truffle mayonase",
     "price": 7,
     "category": "FOCACCIA",
-    "image": "/wep_files/placeholder-food.svg"
+    "image": "/focaccia-ham.webp"
   },
   {
     "id": "k26",
