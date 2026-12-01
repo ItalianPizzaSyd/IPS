@@ -14,7 +14,7 @@
     "description": "Fried vegetables(Eggplant, Potato, Onion, Capsicum), Pecorino cheese 🍃",
     "price": 6,
     "category": "ENTRÉE",
-    "image": "/wep_files/placeholder-food.svg"
+    "image": "/caponata.webp"
   },
   {
     "id": "k6",
@@ -30,7 +30,7 @@
     "description": "House made bread, Smoked salmom, cream cheese,  Capers, Spring onion",
     "price": 4,
     "category": "ENTRÉE",
-    "image": "/wep_files/placeholder-food.svg"
+    "image": "/salmon-bruschetta.webp"
   },
   {
     "id": "k8",
@@ -38,7 +38,7 @@
     "description": "Braised cauliflower in red wine 🍃",
     "price": 6,
     "category": "ENTRÉE",
-    "image": "/wep_files/placeholder-food.svg"
+    "image": "/braised-cauliflower.webp"
   },
   {
     "id": "k9",
@@ -46,7 +46,7 @@
     "description": "Fried eggplant, Provolone cheese, Ham, Boiled egg, Parmesan",
     "price": 10,
     "category": "ENTRÉE",
-    "image": "/wep_files/placeholder-food.svg"
+    "image": "/parmigiana.webp"
   },
   {
     "id": "k10",
@@ -54,7 +54,7 @@
     "description": "Grilled eggplant with Sicilian dressing 🍃",
     "price": 5,
     "category": "ENTRÉE",
-    "image": "/wep_files/placeholder-food.svg"
+    "image": "/grilled-eggplant.webp"
   },
   {
     "id": "k11",
@@ -62,7 +62,7 @@
     "description": "Grilled capsicum salad with Italian dressing 🍃",
     "price": 4,
     "category": "ENTRÉE",
-    "image": "/wep_files/placeholder-food.svg"
+    "image": "/grilled-capsicum.webp"
   },
   {
     "id": "k12",
@@ -70,7 +70,7 @@
     "description": "Mixed greens, Onion, Tomato, EV olive oil, Basamic vinegar 🍃",
     "price": 3,
     "category": "SALAD",
-    "image": "/wep_files/placeholder-food.svg"
+    "image": "/garden-salad.webp"
   },
   {
     "id": "k13",
@@ -78,7 +78,7 @@
     "description": "Rocket, Pear, Parmesan, EV olive oil, Basamic vinegar 🍃",
     "price": 3,
     "category": "SALAD",
-    "image": "/wep_files/placeholder-food.svg"
+    "image": "/rocket-pear.webp"
   },
   {
     "id": "k14",
@@ -86,7 +86,7 @@
     "description": "Feta cheese, Cucumber, Tomato, Olive, Onion, Oregano, EV olive oil, Basamic vinegar 🍃",
     "price": 3,
     "category": "SALAD",
-    "image": "/wep_files/placeholder-food.svg"
+    "image": "/greek-salad.webp"
   },
   {
     "id": "k15",
@@ -94,7 +94,7 @@
     "description": "Lasagna sheet, Pork and veal ragu, Bechamel, Provelone cheese, Parmesan",
     "price": 15,
     "category": "PASTA",
-    "image": "/wep_files/placeholder-food.svg"
+    "image": "/lasagna.webp"
   },
   {
     "id": "k16",
@@ -102,7 +102,7 @@
     "description": "Penne, Provelone cheese, Ham, Fried eggplant, Boiled egg, Parmesan",
     "price": 15,
     "category": "PASTA",
-    "image": "/wep_files/placeholder-food.svg"
+    "image": "/pasta-al-forno.webp"
   },
   {
     "id": "k17",
@@ -110,7 +110,7 @@
     "description": "Cannelloni, Spinich, Ricotta 🍃",
     "price": 15,
     "category": "PASTA",
-    "image": "/wep_files/placeholder-food.svg"
+    "image": "/cannelloni.webp"
   },
   {
     "id": "k18",
@@ -118,7 +118,7 @@
     "description": "Gnocchi, Ham, Mushroom, Cream",
     "price": 12,
     "category": "PASTA",
-    "image": "/wep_files/placeholder-food.svg"
+    "image": "/gnocchi-boscaiola.webp"
   },
   {
     "id": "k19",
@@ -126,7 +126,7 @@
     "description": "Gnocchi, Mozzarella, Gorgonzola, Smoked cheese, Parmesan 🍃",
     "price": 12,
     "category": "PASTA",
-    "image": "/wep_files/placeholder-food.svg"
+    "image": "/gnocchi-quattro-formaggi.webp"
   },
   {
     "id": "k20",
@@ -134,7 +134,7 @@
     "description": "Pork and veal meatball, Ragu 3 meat balls",
     "price": 13,
     "category": "MAIN",
-    "image": "/wep_files/placeholder-food.svg"
+    "image": "/polpette.webp"
   },
   {
     "id": "k21",
@@ -142,7 +142,7 @@
     "description": "Veal, Provolone cheese, Bread cram, EV olive oil 6 pieces in 1 skewer",
     "price": 18,
     "category": "MAIN",
-    "image": "/wep_files/placeholder-food.svg"
+    "image": "/involtini.webp"
   },
   {
     "id": "k22",
@@ -150,7 +150,7 @@
     "description": "Spicy sausage, Potato, Tomato sause, Pecorino cheese 2and half sausage",
     "price": 15,
     "category": "MAIN",
-    "image": "/wep_files/placeholder-food.svg"
+    "image": "/salsiccia-patate.webp"
   },
   {
     "id": "k23",
@@ -158,7 +158,7 @@
     "description": "Focaccia, Prosciuitto, Stracciatella chesse, Sundried tomato, Rocket",
     "price": 8,
     "category": "FOCACCIA",
-    "image": "/wep_files/placeholder-food.svg"
+    "image": "/focaccia-prosciutto.webp"
   },
   {
     "id": "k24",
@@ -182,7 +182,7 @@
     "description": "Focaccia, Salami, Olive, Provolone cheese,Truffle mayonase",
     "price": 7,
     "category": "FOCACCIA",
-    "image": "/wep_files/placeholder-food.svg"
+    "image": "/focaccia-salami.webp"
   },
   {
     "id": "k27",
@@ -190,7 +190,7 @@
     "description": "Focaccia, Tuna, Egg, Mayonase, Spring onion, Rocket, Fresh tomato, Provolone chesse",
     "price": 7,
     "category": "FOCACCIA",
-    "image": "/wep_files/placeholder-food.svg"
+    "image": "/focaccia-tonno.webp"
   },
   {
     "id": "k28",
@@ -198,7 +198,7 @@
     "description": "Focaccia, Grilled eggplant,Stracciatella, Sundried tomato, Oiled mushroom, Rocket, Provolone chesse 🍃",
     "price": 7,
     "category": "FOCACCIA",
-    "image": "/wep_files/placeholder-food.svg"
+    "image": "/focaccia-vegetarian.webp"
   },
   {
     "id": "k29",
@@ -206,7 +206,7 @@
     "description": "Egg, Coffee, Sugar, Savoiardi biscuit, Chocolate powder 🍃",
     "price": 5,
     "category": "DESSERT",
-    "image": "/wep_files/placeholder-food.svg"
+    "image": "/tiramisu.webp"
   },
   {
     "id": "k30",
@@ -214,7 +214,7 @@
     "description": "Cream, Milk, Sugar, Gelatine, vanilla, Strawberry or Chocolate syrup 🍃",
     "price": 5,
     "category": "DESSERT",
-    "image": "/wep_files/placeholder-food.svg"
+    "image": "/panna-cotta.webp"
   },
   {
     "id": "k31",
@@ -222,7 +222,7 @@
     "description": "Seasonal fruits mix 🍃",
     "price": 5,
     "category": "DESSERT",
-    "image": "/wep_files/placeholder-food.svg"
+    "image": "/fruit-cups.webp"
   },
   {
     "id": "k32",
