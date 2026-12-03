@@ -108,6 +108,7 @@ export async function POST(request: Request) {
     process.env.NEXT_PUBLIC_WEB;
 
   if (!accessKey) {
+    console.error("[canape-enquiry] No Web3Forms access key configured");
     return NextResponse.json(
       { error: "Canapé enquiries are not configured. Please contact us by phone." },
       { status: 503 },
@@ -115,7 +116,7 @@ export async function POST(request: Request) {
   }
 
   const canapeNames = selectedCanapes.map((canape) => canape?.name).join(", ");
-  const formData = new URLSearchParams({
+  const formData = {
     access_key: accessKey,
     subject: `Canapé catering enquiry - ${selectedPackage.label}`,
     from_name: name,
@@ -132,25 +133,31 @@ export async function POST(request: Request) {
     additionalPremium: `${extraPremium} at $7.50 each per guest`,
     message,
     terms: "I have read and I consent",
-  });
+  };
 
   try {
     const response = await fetch("https://api.web3forms.com/submit", {
       method: "POST",
-      headers: { "Content-Type": "application/x-www-form-urlencoded" },
-      body: formData,
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json",
+      },
+      body: JSON.stringify(formData),
     });
 
     const result = (await response.json()) as { success?: boolean };
     if (!response.ok || !result.success) {
+      console.error(`[canape-enquiry] Web3Forms error: status=${response.status}, success=${result.success}`);
       return NextResponse.json(
         { error: "We could not send your enquiry. Please try again." },
         { status: 502 },
       );
     }
 
+    console.log(`[canape-enquiry] Enquiry sent successfully for ${name}`);
     return NextResponse.json({ success: true });
-  } catch {
+  } catch (error) {
+    console.error("[canape-enquiry] Network error:", error instanceof Error ? error.message : String(error));
     return NextResponse.json(
       { error: "We could not connect to the enquiry service. Please try again." },
       { status: 502 },
