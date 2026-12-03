@@ -1,6 +1,7 @@
 "use client";
 
-import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import CanapeWrappedForm from "../componenta/wrapped/CanapeWrappedForm";
 
 type Canape = {
   id: string;
@@ -48,8 +49,6 @@ const requirements: Record<PackageId, { traditional: number; premium: number }> 
 };
 
 export default function CanapeExperience() {
-  const menuSectionRef = useRef<HTMLElement | null>(null);
-  const additionalSectionRef = useRef<HTMLElement | null>(null);
   const [canapes, setCanapes] = useState<Canape[]>([]);
   const [packageId, setPackageId] = useState<PackageId | "">("");
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
@@ -57,7 +56,6 @@ export default function CanapeExperience() {
   const [extraPremium, setExtraPremium] = useState(0);
   const [guestCount, setGuestCount] = useState(0);
   const [loading, setLoading] = useState(true);
-  const [submitting, setSubmitting] = useState(false);
   const [notice, setNotice] = useState<{ type: "error" | "success"; text: string } | null>(null);
 
   useEffect(() => {
@@ -98,22 +96,33 @@ export default function CanapeExperience() {
 
   const selectedPackage = packageOptions.find((option) => option.id === packageId);
   const selectionComplete = selectedIds.length === 5;
+
+  useEffect(() => {
+    if (packageId && !selectionComplete) {
+      const menuElement = document.getElementById("canape-menu-title")?.closest("section");
+      if (menuElement) {
+        setTimeout(() => {
+          menuElement.scrollIntoView({ behavior: "smooth", block: "start" });
+        }, 100);
+      }
+    }
+  }, [packageId, selectionComplete]);
+
+  useEffect(() => {
+    if (selectionComplete) {
+      const optionsElement = document.getElementById("additional-canape-options");
+      if (optionsElement) {
+        setTimeout(() => {
+          optionsElement.scrollIntoView({ behavior: "smooth", block: "start" });
+        }, 100);
+      }
+    }
+  }, [selectionComplete]);
   const baseTotal = selectedPackage ? selectedPackage.price * guestCount : 0;
   const additionalTotal =
     (extraTraditional * 5 + extraPremium * 7.5) * guestCount;
   const totalWithAdditional = baseTotal + additionalTotal;
 
-  useEffect(() => {
-    if (packageId) {
-      menuSectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-    }
-  }, [packageId]);
-
-  useEffect(() => {
-    if (selectionComplete) {
-      additionalSectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-    }
-  }, [selectionComplete]);
 
   const toggleCanape = (canape: Canape) => {
     setNotice(null);
@@ -143,61 +152,12 @@ export default function CanapeExperience() {
     return categoryCount < categoryLimit;
   };
 
-  const submitEnquiry = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    if (!packageId || !selectionComplete) {
-      setNotice({ type: "error", text: "Choose a package and select exactly five canapés." });
-      return;
-    }
-    if (guestCount < 30) {
-      setNotice({ type: "error", text: "The minimum number of guests is 30." });
-      return;
-    }
-
-    setSubmitting(true);
-    setNotice(null);
-    const form = event.currentTarget;
-    const values = new FormData(form);
-
-    try {
-      const response = await fetch("/api/canapes/enquiry", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          name: values.get("name"),
-          email: values.get("email"),
-          phone: values.get("phone"),
-          date: values.get("date"),
-          time: values.get("time"),
-          address: values.get("address"),
-          guestCount: values.get("guestCount"),
-          packageId,
-          canapeIds: selectedIds,
-          extraTraditional,
-          extraPremium,
-          message: values.get("message"),
-          terms: values.get("terms") === "on",
-        }),
-      });
-      const result = (await response.json()) as { success?: boolean; error?: string };
-
-      if (!response.ok || !result.success) {
-        setNotice({ type: "error", text: result.error ?? "We could not send your enquiry. Please try again." });
-        return;
-      }
-
-      form.reset();
-      setPackageId("");
-      setSelectedIds([]);
-      setExtraTraditional(0);
-      setExtraPremium(0);
-      setGuestCount(0);
-      setNotice({ type: "success", text: "Thank you! Your canapé catering enquiry has been sent." });
-    } catch {
-      setNotice({ type: "error", text: "We could not connect to the enquiry service. Please try again." });
-    } finally {
-      setSubmitting(false);
-    }
+  const handleEnquirySuccess = () => {
+    setPackageId("");
+    setSelectedIds([]);
+    setExtraTraditional(0);
+    setExtraPremium(0);
+    setGuestCount(0);
   };
 
   const canapesByCategory = ["Traditional", "Premium"] as const;
@@ -258,7 +218,6 @@ export default function CanapeExperience() {
       </section>
 
       <section
-        ref={menuSectionRef}
         aria-labelledby="canape-menu-title"
         className={`scroll-mt-24 rounded-3xl transition-all duration-500 ${
           packageId
@@ -358,7 +317,6 @@ export default function CanapeExperience() {
       </section>
 
       <section
-        ref={additionalSectionRef}
         id="additional-canape-options"
         aria-labelledby="additional-canape-options-title"
         className="scroll-mt-24 rounded-3xl border-2 border-amber-300 bg-amber-50/70 p-4 shadow-xl shadow-amber-900/10 sm:p-6"
@@ -433,144 +391,24 @@ export default function CanapeExperience() {
           </div>
       </section>
 
-      <section
-        id="canape-form"
-        className={`scroll-mt-24 rounded-3xl transition-all duration-500 ${
-          selectionComplete ? "bg-emerald-50 p-3 ring-4 ring-emerald-200 sm:p-5" : ""
-        }`}
-      >
-        <div className={`mx-auto max-w-3xl rounded-2xl border bg-white p-6 shadow-sm transition-all duration-500 sm:p-8 ${
-          selectionComplete ? "border-emerald-400 shadow-xl shadow-emerald-900/10" : "border-stone-200"
-        }`}>
-          <p className="text-sm font-semibold uppercase tracking-[0.2em] text-amber-800">Plan your event</p>
-          <h2 className="mt-2 font-serif text-3xl text-stone-900">Request a canapé quote</h2>
-          <p className="mt-2 text-stone-600">Share a few details and our team will be in touch to help make your event special.</p>
-          {selectionComplete ? (
-            <div className="mt-4 flex flex-wrap items-center gap-3">
-              <p className="inline-flex items-center gap-2 rounded-full bg-emerald-100 px-3 py-1.5 text-sm font-semibold text-emerald-900" role="status">
-                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-emerald-700 text-xs text-white">3</span>
-                Step 3 — Tell us about your event
-              </p>
-              <a
-                href="#canape-packages-title"
-                onClick={(event) => {
-                  event.preventDefault();
-                  document.getElementById("canape-packages-title")?.scrollIntoView({
-                    behavior: "smooth",
-                    block: "start",
-                  });
-                }}
-                className="inline-flex items-center rounded-full border border-stone-300 bg-white px-4 py-2 text-sm font-semibold text-stone-700 transition-colors hover:border-amber-500 hover:bg-amber-50 hover:text-amber-900"
-              >
-                or modify your package
-              </a>
-            </div>
-          ) : null}
-          <form onSubmit={submitEnquiry} className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <label className="grid gap-1 text-sm font-medium text-stone-700">
-              Name
-              <input name="name" type="text" autoComplete="name" maxLength={120} required className="rounded-xl border border-stone-300 px-3 py-2 outline-none focus:ring-2 focus:ring-amber-600" />
-            </label>
-            <label className="grid gap-1 text-sm font-medium text-stone-700">
-              Email
-              <input name="email" type="email" autoComplete="email" maxLength={254} required className="rounded-xl border border-stone-300 px-3 py-2 outline-none focus:ring-2 focus:ring-amber-600" />
-            </label>
-            <label className="grid gap-1 text-sm font-medium text-stone-700">
-              Phone
-              <input name="phone" type="tel" autoComplete="tel" minLength={6} maxLength={40} required className="rounded-xl border border-stone-300 px-3 py-2 outline-none focus:ring-2 focus:ring-amber-600" />
-            </label>
-            <label className="grid gap-1 text-sm font-medium text-stone-700">
-              Event date
-              <input name="date" type="date" required className="rounded-xl border border-stone-300 px-3 py-2 outline-none focus:ring-2 focus:ring-amber-600" />
-            </label>
-            <label className="grid gap-1 text-sm font-medium text-stone-700">
-              Event time
-              <input name="time" type="time" className="rounded-xl border border-stone-300 px-3 py-2 outline-none focus:ring-2 focus:ring-amber-600" />
-            </label>
-            <label className="grid gap-1 text-sm font-medium text-stone-700">
-              Number of guests
-              <input
-                name="guestCount"
-                type="number"
-                min={30}
-                step={1}
-                value={guestCount || ""}
-                onChange={(event) => setGuestCount(Math.max(0, Math.floor(Number(event.target.value) || 0)))}
-                required
-                className="rounded-xl border border-stone-300 px-3 py-2 outline-none focus:ring-2 focus:ring-amber-600"
-              />
-            </label>
-            <label className="grid gap-1 text-sm font-medium text-stone-700 sm:col-span-2">
-              Event address
-              <input name="address" type="text" autoComplete="street-address" maxLength={300} required className="rounded-xl border border-stone-300 px-3 py-2 outline-none focus:ring-2 focus:ring-amber-600" />
-            </label>
-            <label className="grid gap-1 text-sm font-medium text-stone-700 sm:col-span-2">
-              Message or dietary requirements
-              <textarea name="message" rows={4} maxLength={3000} className="rounded-xl border border-stone-300 px-3 py-2 outline-none focus:ring-2 focus:ring-amber-600" />
-            </label>
-            <div className="sm:col-span-2 rounded-xl bg-stone-50 p-4 text-sm text-stone-700">
-              <p className="font-semibold">Your selection</p>
-              <p className="mt-1">{selectedPackage ? `${selectedPackage.name} — ${selectedPackage.selection}` : "Choose a package above."}</p>
-              <p className="mt-1">{selectedIds.length ? canapes.filter((canape) => selectedIds.includes(canape.id)).map((canape) => canape.name).join(", ") : "No canapés selected yet."}</p>
-              {(extraTraditional > 0 || extraPremium > 0) ? (
-                <p className="mt-2 border-t border-stone-200 pt-2">
-                  Additional options: {extraTraditional > 0 ? `${extraTraditional} traditional ($5.00 each)` : ""}
-                  {extraTraditional > 0 && extraPremium > 0 ? ", " : ""}
-                  {extraPremium > 0 ? `${extraPremium} premium ($7.50 each)` : ""}
-                  {" "}per guest
-                </p>
-              ) : null}
-              <div className="mt-3 grid gap-2 border-t border-stone-200 pt-3 sm:grid-cols-2">
-                <p className="rounded-lg bg-stone-100 px-3 py-2">
-                  <span className="block text-xs font-semibold uppercase tracking-wide text-stone-500">Total without additional options</span>
-                  <span className="mt-1 block text-lg font-bold text-stone-900">
-                    {selectedPackage && guestCount > 0 ? `$${baseTotal.toFixed(2)} AUD` : "$0.00 AUD"}
-                  </span>
-                </p>
-                <p className="rounded-lg bg-emerald-100 px-3 py-2">
-                  <span className="block text-xs font-semibold uppercase tracking-wide text-emerald-800">Total with additional options</span>
-                  <span className="mt-1 block text-lg font-bold text-emerald-950">
-                    {selectedPackage && guestCount > 0 ? `$${totalWithAdditional.toFixed(2)} AUD` : "$0.00 AUD"}
-                  </span>
-                </p>
-              </div>
-            </div>
-            <label className="flex items-start gap-3 text-sm text-stone-700 sm:col-span-2">
-              <input name="terms" type="checkbox" required className="mt-1 h-4 w-4 accent-amber-700" />
-              <span>I have read and I consent.</span>
-            </label>
-            <div className="sm:col-span-2 rounded-xl border border-stone-200 bg-stone-50 p-4 text-sm leading-6 text-stone-600">
-              <p className="font-semibold text-stone-900">Terms &amp; Conditions</p>
-              <p className="mt-1">
-                The minimum booking is 30 guests. Package and additional canapé totals are estimated per guest and may be confirmed in the final quote.
-              </p>
-              <ul className="mt-2 list-disc space-y-1 pl-5">
-                <li>Waiter: $220 for a 3-hour service.</li>
-                <li>Beverage upgrades are available on request.</li>
-                <li>A $200 deposit is required to secure a booking and is non-refundable.</li>
-                <li>Menu selection and final guest numbers must be confirmed one week before the event.</li>
-                <li>The balance must be paid before the event starts.</li>
-                <li>For kitchen-only orders, a flat delivery fee of $25 applies in the Sydney area.</li>
-              </ul>
-            </div>
-            {notice ? (
-              <p role="status" className={`sm:col-span-2 rounded-lg px-4 py-3 text-sm ${notice.type === "success" ? "bg-emerald-50 text-emerald-800" : "bg-red-50 text-red-800"}`}>
-                {notice.text}
-              </p>
-            ) : null}
-            <div className="sm:col-span-2">
-              <button
-                type="submit"
-                disabled={submitting || loading || canapes.length === 0}
-                className="w-full rounded-xl bg-amber-800 px-6 py-3 font-semibold text-white transition hover:bg-amber-700 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
-              >
-                {submitting ? "Sending…" : "Send canapé enquiry"}
-              </button>
-              {packageId && !selectionComplete ? <p className="mt-2 text-sm text-stone-500">Select {5 - selectedIds.length} more canapé{selectedIds.length === 4 ? "" : "s"} to continue.</p> : null}
-            </div>
-          </form>
-        </div>
-      </section>
+      {selectionComplete && selectedPackage && (
+        <CanapeWrappedForm
+          packageId={packageId}
+          selectedIds={selectedIds}
+          extraTraditional={extraTraditional}
+          extraPremium={extraPremium}
+          guestCount={guestCount}
+          selectedCanapeNames={selectedIds
+            .map((id) => canapes.find((canape) => canape.id === id)?.name)
+            .filter(Boolean)
+            .join(", ")}
+          baseTotal={baseTotal}
+          additionalTotal={additionalTotal}
+          totalWithAdditional={totalWithAdditional}
+          onSuccess={handleEnquirySuccess}
+          formId="canape-form"
+        />
+      )}
     </div>
   );
 }

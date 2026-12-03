@@ -31,7 +31,7 @@ const defaultPackageOptions: PackageOption[] = [
   { value: 'packB', label: 'Pack B' },
   { value: 'packC', label: 'Pack C' },
   { value: 'packD', label: 'Pack D' },
-  { value: 'kitchenMenu', label: 'Kitchen Menu' },
+  // { value: 'kitchenMenu', label: 'Kitchen Menu' },
   { value: 'specialPack', label: 'Special Pack' }
 ]
 
