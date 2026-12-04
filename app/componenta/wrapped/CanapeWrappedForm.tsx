@@ -78,8 +78,8 @@ const CanapeWrappedForm: React.FC<CanapeWrappedFormProps> = ({
       package: packageId,
       canapesSelected: selectedCanapeNames,
       guestCount: String(guestCount),
-      additionalTraditional: `${extraTraditional} at $5.00 each per guest`,
-      additionalPremium: `${extraPremium} at $7.50 each per guest`,
+      additionalTraditional: `${extraTraditional} x $5.00 = $${(extraTraditional * 5).toFixed(2)} per guest`,
+      additionalPremium: `${extraPremium} x $7.50 = $${(extraPremium * 7.5).toFixed(2)} per guest`,
       additionalCanapeChoices,
       baseTotal: `$${baseTotal.toFixed(2)} AUD`,
       additionalTotal: `$${additionalTotal.toFixed(2)} AUD`,
@@ -117,6 +117,17 @@ const CanapeWrappedForm: React.FC<CanapeWrappedFormProps> = ({
       (extraPremium > 0 && !additionalCanapes.some((canape) => canape.category === 'Premium'))
     ) {
       Swal.fire({ icon: 'error', title: 'Invalid', text: 'Please select the additional canapés you would like.' })
+      return
+    }
+    if (
+      additionalCanapes.filter((canape) => canape.category === 'Traditional').length > extraTraditional ||
+      additionalCanapes.filter((canape) => canape.category === 'Premium').length > extraPremium
+    ) {
+      Swal.fire({
+        icon: 'error',
+        title: 'Invalid',
+        text: 'You cannot select more additional canapés than the quantity specified.'
+      })
       return
     }
 
@@ -201,8 +212,12 @@ const CanapeWrappedForm: React.FC<CanapeWrappedFormProps> = ({
                 <p><strong>Package:</strong> {packageId}</p>
                 <p><strong>Canapés:</strong> {selectedCanapeNames}</p>
                 <p><strong>Guests:</strong> {guestCount}</p>
-                {extraTraditional > 0 && <p><strong>Extra Traditional:</strong> {extraTraditional} @ $5.00 each per guest</p>}
-                {extraPremium > 0 && <p><strong>Extra Premium:</strong> {extraPremium} @ $7.50 each per guest</p>}
+                {extraTraditional > 0 && (
+                  <p><strong>Extra Traditional:</strong> {extraTraditional} x $5.00 = ${(extraTraditional * 5).toFixed(2)} per guest</p>
+                )}
+                {extraPremium > 0 && (
+                  <p><strong>Extra Premium:</strong> {extraPremium} x $7.50 = ${(extraPremium * 7.5).toFixed(2)} per guest</p>
+                )}
                 {additionalCanapeChoices && (
                   <p><strong>Additional canapé choices:</strong> {additionalCanapeChoices}</p>
                 )}

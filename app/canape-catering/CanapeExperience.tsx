@@ -55,7 +55,7 @@ export default function CanapeExperience() {
   const [extraTraditional, setExtraTraditional] = useState(0);
   const [extraPremium, setExtraPremium] = useState(0);
   const [additionalCanapeIds, setAdditionalCanapeIds] = useState<string[]>([]);
-  const [guestCount, setGuestCount] = useState(0);
+  const [guestCount, setGuestCount] = useState(30);
   const [loading, setLoading] = useState(true);
   const [notice, setNotice] = useState<{ type: "error" | "success"; text: string } | null>(null);
 
@@ -95,8 +95,33 @@ export default function CanapeExperience() {
     [canapes, selectedIds],
   );
 
+  const additionalCanapeCounts = useMemo(
+    () =>
+      additionalCanapeIds.reduce(
+        (counts, id) => {
+          const item = canapes.find((canape) => canape.id === id);
+          if (item) counts[item.category === "Traditional" ? "traditional" : "premium"] += 1;
+          return counts;
+        },
+        { traditional: 0, premium: 0 },
+      ),
+    [additionalCanapeIds, canapes],
+  );
+
   const selectedPackage = packageOptions.find((option) => option.id === packageId);
   const selectionComplete = selectedIds.length === 5;
+  const [isSelectionCelebrating, setIsSelectionCelebrating] = useState(false);
+
+  useEffect(() => {
+    if (!selectionComplete) {
+      setIsSelectionCelebrating(false);
+      return;
+    }
+
+    setIsSelectionCelebrating(true);
+    const timeout = window.setTimeout(() => setIsSelectionCelebrating(false), 900);
+    return () => window.clearTimeout(timeout);
+  }, [selectionComplete]);
 
   useEffect(() => {
     if (packageId && !selectionComplete) {
@@ -111,12 +136,13 @@ export default function CanapeExperience() {
 
   useEffect(() => {
     if (selectionComplete) {
-      const optionsElement = document.getElementById("additional-canape-options");
-      if (optionsElement) {
-        setTimeout(() => {
+      const timeout = window.setTimeout(() => {
+        const optionsElement = document.getElementById("additional-canape-options");
+        if (optionsElement) {
           optionsElement.scrollIntoView({ behavior: "smooth", block: "start" });
-        }, 100);
-      }
+        }
+      }, 100);
+      return () => window.clearTimeout(timeout);
     }
   }, [selectionComplete]);
   const baseTotal = selectedPackage ? selectedPackage.price * guestCount : 0;
@@ -159,7 +185,7 @@ export default function CanapeExperience() {
     setExtraTraditional(0);
     setExtraPremium(0);
     setAdditionalCanapeIds([]);
-    setGuestCount(0);
+    setGuestCount(30);
   };
 
   const canapesByCategory = ["Traditional", "Premium"] as const;
@@ -221,13 +247,13 @@ export default function CanapeExperience() {
 
       <section
         aria-labelledby="canape-menu-title"
-        className={`scroll-mt-24 rounded-3xl transition-all duration-500 ${
+        className={`scroll-mt-24 rounded-3xl transition-all duration-500 sm:grid sm:grid-cols-[minmax(0,1fr)_13rem] sm:items-start ${
           packageId
             ? "border-2 border-amber-400 bg-amber-50/70 p-4 shadow-xl shadow-amber-900/10 ring-4 ring-amber-100 sm:p-6"
             : "border-2 border-transparent"
         }`}
       >
-        <div className="mb-6 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+        <div className="mb-6 flex flex-col gap-2 sm:col-start-1 sm:row-start-1 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <p className="text-sm font-semibold uppercase tracking-[0.2em] text-amber-800">Made for sharing</p>
             <h2 id="canape-menu-title" className="mt-2 font-serif text-3xl text-stone-900 sm:text-4xl">The canapé menu</h2>
@@ -250,40 +276,56 @@ export default function CanapeExperience() {
               </div>
             ) : null}
           </div>
-          {packageId ? (
-            <div className="min-w-52 rounded-xl bg-white/80 p-3" aria-live="polite">
-              <div className="mb-2 flex items-center justify-between gap-3 text-sm">
-                <span className="font-semibold text-stone-800">
-                  {selectedIds.length === 5 ? "Selection complete!" : `${5 - selectedIds.length} left to choose`}
-                </span>
-                <span className="font-bold tabular-nums text-amber-900">{selectedIds.length}/5</span>
-              </div>
-              <div className="flex gap-1.5" role="progressbar" aria-label="Canapés selected" aria-valuemin={0} aria-valuemax={5} aria-valuenow={selectedIds.length}>
-                {Array.from({ length: 5 }, (_, index) => (
-                  <span
-                    key={index}
-                    className={`h-2.5 flex-1 rounded-full transition-colors duration-300 ${
-                      index < selectedIds.length ? "bg-emerald-600" : "bg-stone-200"
-                    }`}
-                  />
-                ))}
-              </div>
-            </div>
-          ) : (
-            <p className="text-sm text-stone-600">Choose a package to select your five canapés.</p>
-          )}
         </div>
+        {packageId ? (
+          <div
+            className={`min-w-52 rounded-xl border border-amber-200 bg-white p-3 shadow-sm sm:col-start-2 sm:row-start-1 sm:justify-self-end sm:border-stone-200 sm:bg-white/80 sm:shadow-none ${
+              selectionComplete && !isSelectionCelebrating
+                ? "mb-6"
+                : "sticky top-20 z-10 mb-4 sm:static sm:z-auto sm:mb-6"
+            }`}
+            aria-live="polite"
+          >
+            <div className="mb-2 flex items-center justify-between gap-3 text-sm">
+              <span className="font-semibold text-stone-800">
+                {selectionComplete ? "Selection complete!" : `${5 - selectedIds.length} left to choose`}
+              </span>
+              {selectionComplete ? (
+                <span
+                  aria-label="5 of 5 selected"
+                  className="flex h-7 w-7 animate-[bounce_700ms_ease-in-out_1] items-center justify-center rounded-full bg-emerald-700 text-sm font-bold text-white motion-reduce:animate-none"
+                >
+                  ✓
+                </span>
+              ) : (
+                <span className="font-bold tabular-nums text-amber-900">{selectedIds.length}/5</span>
+              )}
+            </div>
+            <div className="flex gap-1.5" role="progressbar" aria-label="Canapés selected" aria-valuemin={0} aria-valuemax={5} aria-valuenow={selectedIds.length}>
+              {Array.from({ length: 5 }, (_, index) => (
+                <span
+                  key={index}
+                  className={`h-2.5 flex-1 rounded-full transition-colors duration-300 ${
+                    index < selectedIds.length ? "bg-emerald-600" : "bg-stone-200"
+                  }`}
+                />
+              ))}
+            </div>
+          </div>
+        ) : (
+          <p className="mb-6 text-sm text-stone-600 sm:col-start-2 sm:row-start-1 sm:justify-self-end">Choose a package to select your five canapés.</p>
+        )}
 
         {selectionComplete ? (
-          <p role="status" className="mb-5 flex items-center gap-2 rounded-xl border border-emerald-300 bg-emerald-50 px-4 py-3 font-semibold text-emerald-900 shadow-sm">
+          <p role="status" className="mb-5 flex items-center gap-2 rounded-xl border border-emerald-300 bg-emerald-50 px-4 py-3 font-semibold text-emerald-900 shadow-sm sm:col-span-2">
             <span aria-hidden="true" className="flex h-7 w-7 items-center justify-center rounded-full bg-emerald-700 text-white">✓</span>
             All five selected — review the additional options below.
           </p>
         ) : null}
 
-        {loading ? <p className="rounded-xl bg-white p-5 text-stone-600">Loading the canapés menu…</p> : null}
+        {loading ? <p className="rounded-xl bg-white p-5 text-stone-600 sm:col-span-2">Loading the canapés menu…</p> : null}
         {!loading && canapes.length > 0 ? (
-          <div className="grid gap-8 lg:grid-cols-2">
+          <div className="grid gap-8 sm:col-span-2 lg:grid-cols-2">
             {canapesByCategory.map((category) => (
               <div key={category} className={`overflow-hidden rounded-2xl border ${category === "Premium" ? "border-emerald-200" : "border-amber-200"} bg-white shadow-sm`}>
                 <h3 className={`px-5 py-4 font-serif text-2xl ${category === "Premium" ? "bg-emerald-800 text-white" : "bg-amber-800 text-white"}`}>
@@ -315,7 +357,7 @@ export default function CanapeExperience() {
             ))}
           </div>
         ) : null}
-        {!loading && canapes.length === 0 && !notice ? <p className="rounded-xl bg-white p-5 text-stone-600">No canapés are available right now.</p> : null}
+        {!loading && canapes.length === 0 && !notice ? <p className="rounded-xl bg-white p-5 text-stone-600 sm:col-span-2">No canapés are available right now.</p> : null}
       </section>
 
       <section
@@ -337,10 +379,14 @@ export default function CanapeExperience() {
               <input
                 type="number"
                 name="extraTraditional"
-                min={0}
+                min={additionalCanapeCounts.traditional}
                 step={1}
                 value={extraTraditional}
-                onChange={(event) => setExtraTraditional(Math.max(0, Math.floor(Number(event.target.value) || 0)))}
+                onChange={(event) =>
+                  setExtraTraditional(
+                    Math.max(additionalCanapeCounts.traditional, Math.floor(Number(event.target.value) || 0)),
+                  )
+                }
                 className="h-9 w-16 rounded-lg border border-stone-300 bg-white px-2 text-center font-semibold outline-none focus:ring-2 focus:ring-amber-600"
                 aria-label="Additional traditional canapés per guest"
               />
@@ -353,10 +399,14 @@ export default function CanapeExperience() {
               <input
                 type="number"
                 name="extraPremium"
-                min={0}
+                min={additionalCanapeCounts.premium}
                 step={1}
                 value={extraPremium}
-                onChange={(event) => setExtraPremium(Math.max(0, Math.floor(Number(event.target.value) || 0)))}
+                onChange={(event) =>
+                  setExtraPremium(
+                    Math.max(additionalCanapeCounts.premium, Math.floor(Number(event.target.value) || 0)),
+                  )
+                }
                 className="h-9 w-16 rounded-lg border border-stone-300 bg-white px-2 text-center font-semibold outline-none focus:ring-2 focus:ring-amber-600"
                 aria-label="Additional premium canapés per guest"
               />
@@ -367,7 +417,9 @@ export default function CanapeExperience() {
             <p className="mb-3 text-xs text-stone-600">Select the specific items you would like to add.</p>
             <div className="grid gap-3 sm:grid-cols-2">
               {canapesByCategory.map((category) => {
-                const extraCount = category === "Traditional" ? extraTraditional : extraPremium;
+                const categoryKey = category === "Traditional" ? "traditional" : "premium";
+                const extraCount = categoryKey === "traditional" ? extraTraditional : extraPremium;
+                const selectedCount = additionalCanapeCounts[categoryKey];
                 const categoryCanapes = canapes.filter((canape) => canape.category === category);
 
                 return (
@@ -377,33 +429,43 @@ export default function CanapeExperience() {
                     disabled={extraCount === 0}
                   >
                     <legend className="px-1 text-xs font-semibold text-stone-800">{category}</legend>
+                    <p className="mb-1 text-[11px] text-stone-500">
+                      Selected {selectedCount} of {extraCount} allowed
+                    </p>
                     <div className="grid grid-cols-2 gap-1.5">
-                      {categoryCanapes.map((canape) => (
-                        <label
-                          key={canape.id}
-                          title={canape.description}
-                          className={`flex min-h-9 cursor-pointer items-center gap-2 rounded-lg border px-2 py-1.5 text-xs ${
-                            extraCount === 0
-                              ? "cursor-not-allowed border-stone-200 text-stone-500"
-                              : "border-stone-200 text-stone-800 hover:bg-amber-50"
-                          }`}
-                        >
-                          <input
-                            type="checkbox"
-                            checked={additionalCanapeIds.includes(canape.id)}
-                            onChange={(event) => {
-                              const checked = event.target.checked;
-                              setAdditionalCanapeIds((current) =>
-                                checked
-                                  ? [...current, canape.id]
-                                  : current.filter((id) => id !== canape.id),
-                              );
-                            }}
-                            className="h-4 w-4 shrink-0 accent-amber-700"
-                          />
-                          <span>{canape.name}</span>
-                        </label>
-                      ))}
+                      {categoryCanapes.map((canape) => {
+                        const isSelected = additionalCanapeIds.includes(canape.id);
+                        const isAtLimit = selectedCount >= extraCount;
+                        const isDisabled = extraCount === 0 || (!isSelected && isAtLimit);
+
+                        return (
+                          <label
+                            key={canape.id}
+                            title={canape.description}
+                            className={`flex min-h-9 items-center gap-2 rounded-lg border px-2 py-1.5 text-xs ${
+                              isDisabled
+                                ? "cursor-not-allowed border-stone-200 text-stone-500"
+                                : "cursor-pointer border-stone-200 text-stone-800 hover:bg-amber-50"
+                            }`}
+                          >
+                            <input
+                              type="checkbox"
+                              checked={isSelected}
+                              disabled={isDisabled}
+                              onChange={(event) => {
+                                const checked = event.target.checked;
+                                setAdditionalCanapeIds((current) =>
+                                  checked
+                                    ? [...current, canape.id]
+                                    : current.filter((id) => id !== canape.id),
+                                );
+                              }}
+                              className="h-4 w-4 shrink-0 accent-amber-700"
+                            />
+                            <span>{canape.name}</span>
+                          </label>
+                        );
+                      })}
                     </div>
                     {extraCount === 0 ? (
                       <p className="mt-1.5 text-xs text-stone-500">Set an extra quantity to enable.</p>
