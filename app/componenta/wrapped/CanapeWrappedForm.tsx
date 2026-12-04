@@ -16,6 +16,7 @@ type CanapeWrappedFormProps = {
   selectedIds: string[]
   extraTraditional: number
   extraPremium: number
+  additionalCanapes: { name: string; category: 'Traditional' | 'Premium' }[]
   guestCount: number
   selectedCanapeNames: string
   baseTotal: number
@@ -41,6 +42,7 @@ const CanapeWrappedForm: React.FC<CanapeWrappedFormProps> = ({
   selectedIds,
   extraTraditional,
   extraPremium,
+  additionalCanapes,
   guestCount,
   selectedCanapeNames,
   baseTotal,
@@ -51,6 +53,14 @@ const CanapeWrappedForm: React.FC<CanapeWrappedFormProps> = ({
 }) => {
   const formRef = useRef<HTMLFormElement | null>(null)
   const [messagePrefill, setMessagePrefill] = useState('')
+  const additionalCanapeChoices = [
+    extraTraditional > 0
+      ? `Traditional: ${additionalCanapes.filter((canape) => canape.category === 'Traditional').map((canape) => canape.name).join(', ')}`
+      : '',
+    extraPremium > 0
+      ? `Premium: ${additionalCanapes.filter((canape) => canape.category === 'Premium').map((canape) => canape.name).join(', ')}`
+      : ''
+  ].filter(Boolean).join('; ')
 
   const onSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
@@ -70,6 +80,7 @@ const CanapeWrappedForm: React.FC<CanapeWrappedFormProps> = ({
       guestCount: String(guestCount),
       additionalTraditional: `${extraTraditional} at $5.00 each per guest`,
       additionalPremium: `${extraPremium} at $7.50 each per guest`,
+      additionalCanapeChoices,
       baseTotal: `$${baseTotal.toFixed(2)} AUD`,
       additionalTotal: `$${additionalTotal.toFixed(2)} AUD`,
       finalTotal: `$${totalWithAdditional.toFixed(2)} AUD`,
@@ -99,6 +110,13 @@ const CanapeWrappedForm: React.FC<CanapeWrappedFormProps> = ({
     }
     if (!formData.terms) {
       Swal.fire({ icon: 'error', title: 'Invalid', text: 'Please accept the terms and conditions.' })
+      return
+    }
+    if (
+      (extraTraditional > 0 && !additionalCanapes.some((canape) => canape.category === 'Traditional')) ||
+      (extraPremium > 0 && !additionalCanapes.some((canape) => canape.category === 'Premium'))
+    ) {
+      Swal.fire({ icon: 'error', title: 'Invalid', text: 'Please select the additional canapés you would like.' })
       return
     }
 
@@ -185,6 +203,9 @@ const CanapeWrappedForm: React.FC<CanapeWrappedFormProps> = ({
                 <p><strong>Guests:</strong> {guestCount}</p>
                 {extraTraditional > 0 && <p><strong>Extra Traditional:</strong> {extraTraditional} @ $5.00 each per guest</p>}
                 {extraPremium > 0 && <p><strong>Extra Premium:</strong> {extraPremium} @ $7.50 each per guest</p>}
+                {additionalCanapeChoices && (
+                  <p><strong>Additional canapé choices:</strong> {additionalCanapeChoices}</p>
+                )}
                 <div className="pt-2 border-t border-emerald-200 mt-2">
                   <p><strong>Base Total:</strong> ${baseTotal.toFixed(2)} AUD</p>
                   {additionalTotal > 0 && <p><strong>Additional Options:</strong> ${additionalTotal.toFixed(2)} AUD</p>}

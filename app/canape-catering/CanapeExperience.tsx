@@ -54,6 +54,7 @@ export default function CanapeExperience() {
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [extraTraditional, setExtraTraditional] = useState(0);
   const [extraPremium, setExtraPremium] = useState(0);
+  const [additionalCanapeIds, setAdditionalCanapeIds] = useState<string[]>([]);
   const [guestCount, setGuestCount] = useState(0);
   const [loading, setLoading] = useState(true);
   const [notice, setNotice] = useState<{ type: "error" | "success"; text: string } | null>(null);
@@ -157,6 +158,7 @@ export default function CanapeExperience() {
     setSelectedIds([]);
     setExtraTraditional(0);
     setExtraPremium(0);
+    setAdditionalCanapeIds([]);
     setGuestCount(0);
   };
 
@@ -323,14 +325,14 @@ export default function CanapeExperience() {
       >
           <div>
             <p className="text-sm font-semibold uppercase tracking-[0.2em] text-amber-800">Make it extra special</p>
-            <h2 id="additional-canape-options-title" className="mt-2 font-serif text-3xl text-stone-900">Additional canapé options</h2>
-            <p className="mt-2 text-stone-600">Add more than five canapés per guest to your package.</p>
+            <h2 id="additional-canape-options-title" className="mt-1 font-serif text-2xl text-stone-900">Additional canapé options</h2>
+            <p className="mt-1 text-sm text-stone-600">Add more than five canapés per guest to your package.</p>
           </div>
-          <div className="mt-5 grid gap-4 sm:grid-cols-2">
-            <label className="flex items-center justify-between gap-4 rounded-2xl border border-amber-200 bg-amber-50 p-4">
+          <div className="mt-3 grid gap-3 sm:grid-cols-2">
+            <label className="flex items-center justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50 p-3">
               <span>
                 <span className="block font-semibold text-stone-900">Traditional canapés</span>
-                <span className="mt-1 block text-sm text-stone-600">$5.00 per additional canapé per guest</span>
+                <span className="mt-0.5 block text-xs text-stone-600">$5.00 per extra canapé / guest</span>
               </span>
               <input
                 type="number"
@@ -339,14 +341,14 @@ export default function CanapeExperience() {
                 step={1}
                 value={extraTraditional}
                 onChange={(event) => setExtraTraditional(Math.max(0, Math.floor(Number(event.target.value) || 0)))}
-                className="h-11 w-20 rounded-xl border border-stone-300 bg-white px-3 text-center font-semibold outline-none focus:ring-2 focus:ring-amber-600"
+                className="h-9 w-16 rounded-lg border border-stone-300 bg-white px-2 text-center font-semibold outline-none focus:ring-2 focus:ring-amber-600"
                 aria-label="Additional traditional canapés per guest"
               />
             </label>
-            <label className="flex items-center justify-between gap-4 rounded-2xl border border-emerald-200 bg-emerald-50 p-4">
+            <label className="flex items-center justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50 p-3">
               <span>
                 <span className="block font-semibold text-stone-900">Premium canapés</span>
-                <span className="mt-1 block text-sm text-stone-600">$7.50 per additional canapé per guest</span>
+                <span className="mt-0.5 block text-xs text-stone-600">$7.50 per extra canapé / guest</span>
               </span>
               <input
                 type="number"
@@ -355,15 +357,66 @@ export default function CanapeExperience() {
                 step={1}
                 value={extraPremium}
                 onChange={(event) => setExtraPremium(Math.max(0, Math.floor(Number(event.target.value) || 0)))}
-                className="h-11 w-20 rounded-xl border border-stone-300 bg-white px-3 text-center font-semibold outline-none focus:ring-2 focus:ring-amber-600"
+                className="h-9 w-16 rounded-lg border border-stone-300 bg-white px-2 text-center font-semibold outline-none focus:ring-2 focus:ring-amber-600"
                 aria-label="Additional premium canapés per guest"
               />
             </label>
           </div>
-          <label className="mt-4 flex items-center justify-between gap-4 rounded-2xl border border-stone-200 bg-white p-4 text-sm font-medium text-stone-700">
+          <fieldset className="mt-3 rounded-xl border border-stone-200 bg-white p-3">
+            <legend className="px-1 text-sm font-semibold text-stone-900">Choose additional canapés</legend>
+            <p className="mb-3 text-xs text-stone-600">Select the specific items you would like to add.</p>
+            <div className="grid gap-3 sm:grid-cols-2">
+              {canapesByCategory.map((category) => {
+                const extraCount = category === "Traditional" ? extraTraditional : extraPremium;
+                const categoryCanapes = canapes.filter((canape) => canape.category === category);
+
+                return (
+                  <fieldset
+                    key={category}
+                    className={`rounded-lg border p-2.5 ${extraCount === 0 ? "border-stone-200 bg-stone-50" : "border-stone-200 bg-white"}`}
+                    disabled={extraCount === 0}
+                  >
+                    <legend className="px-1 text-xs font-semibold text-stone-800">{category}</legend>
+                    <div className="grid grid-cols-2 gap-1.5">
+                      {categoryCanapes.map((canape) => (
+                        <label
+                          key={canape.id}
+                          title={canape.description}
+                          className={`flex min-h-9 cursor-pointer items-center gap-2 rounded-lg border px-2 py-1.5 text-xs ${
+                            extraCount === 0
+                              ? "cursor-not-allowed border-stone-200 text-stone-500"
+                              : "border-stone-200 text-stone-800 hover:bg-amber-50"
+                          }`}
+                        >
+                          <input
+                            type="checkbox"
+                            checked={additionalCanapeIds.includes(canape.id)}
+                            onChange={(event) => {
+                              const checked = event.target.checked;
+                              setAdditionalCanapeIds((current) =>
+                                checked
+                                  ? [...current, canape.id]
+                                  : current.filter((id) => id !== canape.id),
+                              );
+                            }}
+                            className="h-4 w-4 shrink-0 accent-amber-700"
+                          />
+                          <span>{canape.name}</span>
+                        </label>
+                      ))}
+                    </div>
+                    {extraCount === 0 ? (
+                      <p className="mt-1.5 text-xs text-stone-500">Set an extra quantity to enable.</p>
+                    ) : null}
+                  </fieldset>
+                );
+              })}
+            </div>
+          </fieldset>
+          <label className="mt-3 flex items-center justify-between gap-3 rounded-xl border border-stone-200 bg-white p-3 text-sm font-medium text-stone-700">
             <span>
               <span className="block font-semibold text-stone-900">Number of guests</span>
-              <span className="mt-1 block font-normal text-stone-600">Minimum 30 guests — enter the guest count to calculate the totals</span>
+              <span className="mt-0.5 block text-xs font-normal text-stone-600">Minimum 30 guests</span>
             </span>
             <input
               type="number"
@@ -371,20 +424,20 @@ export default function CanapeExperience() {
               step={1}
               value={guestCount || ""}
               onChange={(event) => setGuestCount(Math.max(0, Math.floor(Number(event.target.value) || 0)))}
-              className="h-11 w-24 rounded-xl border border-stone-300 bg-white px-3 text-center font-semibold outline-none focus:ring-2 focus:ring-amber-600"
+              className="h-9 w-20 rounded-lg border border-stone-300 bg-white px-2 text-center font-semibold outline-none focus:ring-2 focus:ring-amber-600"
               aria-label="Number of guests"
             />
           </label>
-          <div className="mt-5 grid gap-3 sm:grid-cols-2">
-            <div className="rounded-2xl border border-stone-200 bg-stone-50 p-4">
+          <div className="mt-3 grid gap-2 sm:grid-cols-2">
+            <div className="rounded-xl border border-stone-200 bg-stone-50 p-3">
               <p className="text-xs font-semibold uppercase tracking-wide text-stone-500">Total without additional options</p>
-              <p className="mt-1 text-2xl font-bold text-stone-900">
+              <p className="mt-1 text-xl font-bold text-stone-900">
                 {selectedPackage && guestCount > 0 ? `$${baseTotal.toFixed(2)} AUD` : "$0.00 AUD"}
               </p>
             </div>
-            <div className="rounded-2xl border border-emerald-300 bg-emerald-50 p-4">
+            <div className="rounded-xl border border-emerald-300 bg-emerald-50 p-3">
               <p className="text-xs font-semibold uppercase tracking-wide text-emerald-800">Total with additional options</p>
-              <p className="mt-1 text-2xl font-bold text-emerald-950">
+              <p className="mt-1 text-xl font-bold text-emerald-950">
                 {selectedPackage && guestCount > 0 ? `$${totalWithAdditional.toFixed(2)} AUD` : "$0.00 AUD"}
               </p>
             </div>
@@ -397,6 +450,9 @@ export default function CanapeExperience() {
           selectedIds={selectedIds}
           extraTraditional={extraTraditional}
           extraPremium={extraPremium}
+          additionalCanapes={additionalCanapeIds
+            .map((id) => canapes.find((canape) => canape.id === id))
+            .filter((canape): canape is Canape => canape !== undefined)}
           guestCount={guestCount}
           selectedCanapeNames={selectedIds
             .map((id) => canapes.find((canape) => canape.id === id)?.name)
