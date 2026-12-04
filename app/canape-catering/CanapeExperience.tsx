@@ -54,7 +54,7 @@ export default function CanapeExperience() {
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [extraTraditional, setExtraTraditional] = useState(0);
   const [extraPremium, setExtraPremium] = useState(0);
-  const [additionalCanapeIds, setAdditionalCanapeIds] = useState<string[]>([]);
+  const [additionalCanapeQuantities, setAdditionalCanapeQuantities] = useState<Record<string, number>>({});
   const [guestCount, setGuestCount] = useState(30);
   const [loading, setLoading] = useState(true);
   const [notice, setNotice] = useState<{ type: "error" | "success"; text: string } | null>(null);
@@ -97,15 +97,15 @@ export default function CanapeExperience() {
 
   const additionalCanapeCounts = useMemo(
     () =>
-      additionalCanapeIds.reduce(
-        (counts, id) => {
+      Object.entries(additionalCanapeQuantities).reduce(
+        (counts, [id, quantity]) => {
           const item = canapes.find((canape) => canape.id === id);
-          if (item) counts[item.category === "Traditional" ? "traditional" : "premium"] += 1;
+          if (item) counts[item.category === "Traditional" ? "traditional" : "premium"] += quantity;
           return counts;
         },
         { traditional: 0, premium: 0 },
       ),
-    [additionalCanapeIds, canapes],
+    [additionalCanapeQuantities, canapes],
   );
 
   const selectedPackage = packageOptions.find((option) => option.id === packageId);
@@ -184,7 +184,7 @@ export default function CanapeExperience() {
     setSelectedIds([]);
     setExtraTraditional(0);
     setExtraPremium(0);
-    setAdditionalCanapeIds([]);
+    setAdditionalCanapeQuantities({});
     setGuestCount(30);
   };
 
@@ -227,6 +227,7 @@ export default function CanapeExperience() {
                   setSelectedIds([]);
                   setExtraTraditional(0);
                   setExtraPremium(0);
+                  setAdditionalCanapeQuantities({});
                   setNotice(null);
                 }}
                 className="sr-only"
@@ -414,7 +415,7 @@ export default function CanapeExperience() {
           </div>
           <fieldset className="mt-3 rounded-xl border border-stone-200 bg-white p-3">
             <legend className="px-1 text-sm font-semibold text-stone-900">Choose additional canapés</legend>
-            <p className="mb-3 text-xs text-stone-600">Select the specific items you would like to add.</p>
+            <p className="mb-3 text-xs text-stone-600">Select items and use + to add another portion of the same canapé.</p>
             <div className="grid gap-3 sm:grid-cols-2">
               {canapesByCategory.map((category) => {
                 const categoryKey = category === "Traditional" ? "traditional" : "premium";
@@ -434,36 +435,78 @@ export default function CanapeExperience() {
                     </p>
                     <div className="grid grid-cols-2 gap-1.5">
                       {categoryCanapes.map((canape) => {
-                        const isSelected = additionalCanapeIds.includes(canape.id);
+                        const quantity = additionalCanapeQuantities[canape.id] ?? 0;
+                        const isSelected = quantity > 0;
                         const isAtLimit = selectedCount >= extraCount;
                         const isDisabled = extraCount === 0 || (!isSelected && isAtLimit);
 
                         return (
-                          <label
+                          <div
                             key={canape.id}
                             title={canape.description}
-                            className={`flex min-h-9 items-center gap-2 rounded-lg border px-2 py-1.5 text-xs ${
-                              isDisabled
-                                ? "cursor-not-allowed border-stone-200 text-stone-500"
-                                : "cursor-pointer border-stone-200 text-stone-800 hover:bg-amber-50"
+                            className={`flex min-h-9 items-center justify-between gap-1 rounded-lg border px-2 py-1.5 text-xs ${
+                              extraCount === 0
+                                ? "border-stone-200 text-stone-500"
+                                : "border-stone-200 text-stone-800"
                             }`}
                           >
-                            <input
-                              type="checkbox"
-                              checked={isSelected}
-                              disabled={isDisabled}
-                              onChange={(event) => {
-                                const checked = event.target.checked;
-                                setAdditionalCanapeIds((current) =>
-                                  checked
-                                    ? [...current, canape.id]
-                                    : current.filter((id) => id !== canape.id),
-                                );
-                              }}
-                              className="h-4 w-4 shrink-0 accent-amber-700"
-                            />
-                            <span>{canape.name}</span>
-                          </label>
+                            <label className={`flex min-w-0 items-center gap-1.5 ${isDisabled ? "cursor-not-allowed" : "cursor-pointer"}`}>
+                              <input
+                                type="checkbox"
+                                checked={isSelected}
+                                disabled={isDisabled}
+                                onChange={(event) => {
+                                  if (event.target.checked) {
+                                    setAdditionalCanapeQuantities((current) => ({
+                                      ...current,
+                                      [canape.id]: (current[canape.id] ?? 0) + 1,
+                                    }));
+                                  } else {
+                                    setAdditionalCanapeQuantities((current) => {
+                                      const next = { ...current };
+                                      delete next[canape.id];
+                                      return next;
+                                    });
+                                  }
+                                }}
+                                className="h-4 w-4 shrink-0 accent-amber-700"
+                              />
+                              <span className="truncate">{canape.name}</span>
+                            </label>
+                            <span className="flex shrink-0 items-center gap-1">
+                              <button
+                                type="button"
+                                aria-label={`Remove one ${canape.name}`}
+                                disabled={quantity === 0}
+                                onClick={() =>
+                                  setAdditionalCanapeQuantities((current) => {
+                                    const next = { ...current };
+                                    if (quantity <= 1) delete next[canape.id];
+                                    else next[canape.id] = quantity - 1;
+                                    return next;
+                                  })
+                                }
+                                className="h-5 w-5 rounded border border-stone-300 font-semibold leading-none disabled:cursor-not-allowed disabled:opacity-40"
+                              >
+                                −
+                              </button>
+                              <span className="w-3 text-center tabular-nums">{quantity}</span>
+                              <button
+                                type="button"
+                                aria-label={`Add one ${canape.name}`}
+                                disabled={isAtLimit || extraCount === 0}
+                                onClick={() =>
+                                  setAdditionalCanapeQuantities((current) => ({
+                                    ...current,
+                                    [canape.id]: (current[canape.id] ?? 0) + 1,
+                                  }))
+                                }
+                                className="h-5 w-5 rounded border border-stone-300 font-semibold leading-none disabled:cursor-not-allowed disabled:opacity-40"
+                              >
+                                +
+                              </button>
+                            </span>
+                          </div>
                         );
                       })}
                     </div>
@@ -508,13 +551,17 @@ export default function CanapeExperience() {
 
       {selectionComplete && selectedPackage && (
         <CanapeWrappedForm
-          packageId={packageId}
+          packageName={selectedPackage.name}
+          packagePrice={selectedPackage.price}
           selectedIds={selectedIds}
           extraTraditional={extraTraditional}
           extraPremium={extraPremium}
-          additionalCanapes={additionalCanapeIds
-            .map((id) => canapes.find((canape) => canape.id === id))
-            .filter((canape): canape is Canape => canape !== undefined)}
+          additionalCanapes={Object.entries(additionalCanapeQuantities)
+            .map(([id, quantity]) => {
+              const canape = canapes.find((entry) => entry.id === id);
+              return canape ? { name: canape.name, category: canape.category, quantity } : null;
+            })
+            .filter((canape): canape is { name: string; category: "Traditional" | "Premium"; quantity: number } => canape !== null)}
           guestCount={guestCount}
           selectedCanapeNames={selectedIds
             .map((id) => canapes.find((canape) => canape.id === id)?.name)

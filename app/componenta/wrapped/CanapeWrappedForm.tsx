@@ -12,11 +12,12 @@ type FormField = {
 }
 
 type CanapeWrappedFormProps = {
-  packageId: string
+  packageName: string
+  packagePrice: number
   selectedIds: string[]
   extraTraditional: number
   extraPremium: number
-  additionalCanapes: { name: string; category: 'Traditional' | 'Premium' }[]
+  additionalCanapes: { name: string; category: 'Traditional' | 'Premium'; quantity: number }[]
   guestCount: number
   selectedCanapeNames: string
   baseTotal: number
@@ -38,7 +39,8 @@ const formFields: FormField[] = [
 ]
 
 const CanapeWrappedForm: React.FC<CanapeWrappedFormProps> = ({
-  packageId,
+  packageName,
+  packagePrice,
   selectedIds,
   extraTraditional,
   extraPremium,
@@ -55,10 +57,10 @@ const CanapeWrappedForm: React.FC<CanapeWrappedFormProps> = ({
   const [messagePrefill, setMessagePrefill] = useState('')
   const additionalCanapeChoices = [
     extraTraditional > 0
-      ? `Traditional: ${additionalCanapes.filter((canape) => canape.category === 'Traditional').map((canape) => canape.name).join(', ')}`
+      ? `Traditional: ${additionalCanapes.filter((canape) => canape.category === 'Traditional').map((canape) => `${canape.name} x${canape.quantity}`).join(', ')}`
       : '',
     extraPremium > 0
-      ? `Premium: ${additionalCanapes.filter((canape) => canape.category === 'Premium').map((canape) => canape.name).join(', ')}`
+      ? `Premium: ${additionalCanapes.filter((canape) => canape.category === 'Premium').map((canape) => `${canape.name} x${canape.quantity}`).join(', ')}`
       : ''
   ].filter(Boolean).join('; ')
 
@@ -75,7 +77,7 @@ const CanapeWrappedForm: React.FC<CanapeWrappedFormProps> = ({
       phone: fd.get('phone')?.toString() || '',
       time: fd.get('time')?.toString() || '',
       address: fd.get('address')?.toString() || '',
-      package: packageId,
+      package: `${packageName} - $${packagePrice} per guest`,
       canapesSelected: selectedCanapeNames,
       guestCount: String(guestCount),
       additionalTraditional: `${extraTraditional} x $5.00 = $${(extraTraditional * 5).toFixed(2)} per guest`,
@@ -119,14 +121,25 @@ const CanapeWrappedForm: React.FC<CanapeWrappedFormProps> = ({
       Swal.fire({ icon: 'error', title: 'Invalid', text: 'Please select the additional canapés you would like.' })
       return
     }
-    if (
-      additionalCanapes.filter((canape) => canape.category === 'Traditional').length > extraTraditional ||
-      additionalCanapes.filter((canape) => canape.category === 'Premium').length > extraPremium
-    ) {
+    const selectedTraditionalCount = additionalCanapes
+      .filter((canape) => canape.category === 'Traditional')
+      .reduce((total, canape) => total + canape.quantity, 0)
+    const selectedPremiumCount = additionalCanapes
+      .filter((canape) => canape.category === 'Premium')
+      .reduce((total, canape) => total + canape.quantity, 0)
+    if (selectedTraditionalCount > extraTraditional || selectedPremiumCount > extraPremium) {
       Swal.fire({
         icon: 'error',
         title: 'Invalid',
         text: 'You cannot select more additional canapés than the quantity specified.'
+      })
+      return
+    }
+    if (selectedTraditionalCount !== extraTraditional || selectedPremiumCount !== extraPremium) {
+      Swal.fire({
+        icon: 'error',
+        title: 'Invalid',
+        text: 'Please assign each additional canapé to a menu choice.'
       })
       return
     }
@@ -149,7 +162,7 @@ const CanapeWrappedForm: React.FC<CanapeWrappedFormProps> = ({
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify({
           access_key: webkey,
-          subject: `Canapé catering enquiry - ${packageId}`,
+          subject: `Canapé catering enquiry - ${packageName}`,
           from_name: formData.name,
           ...formData,
           terms: formData.terms ? termsConsentText : ''
@@ -209,7 +222,7 @@ const CanapeWrappedForm: React.FC<CanapeWrappedFormProps> = ({
             <div className="sm:col-span-2 rounded-xl border border-emerald-200 bg-emerald-50 p-4">
               <h3 className="font-semibold text-emerald-900 mb-3">Your selection</h3>
               <div className="text-sm text-emerald-800 space-y-1">
-                <p><strong>Package:</strong> {packageId}</p>
+                <p><strong>Package:</strong> {packageName} - ${packagePrice} per guest</p>
                 <p><strong>Canapés:</strong> {selectedCanapeNames}</p>
                 <p><strong>Guests:</strong> {guestCount}</p>
                 {extraTraditional > 0 && (
