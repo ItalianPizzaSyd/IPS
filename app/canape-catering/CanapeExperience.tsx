@@ -433,7 +433,7 @@ export default function CanapeExperience() {
                     <p className="mb-1 text-[11px] text-stone-500">
                       Selected {selectedCount} of {extraCount} allowed
                     </p>
-                    <div className="grid grid-cols-2 gap-1.5">
+                    <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
                       {categoryCanapes.map((canape) => {
                         const quantity = additionalCanapeQuantities[canape.id] ?? 0;
                         const isSelected = quantity > 0;
@@ -471,7 +471,7 @@ export default function CanapeExperience() {
                                 }}
                                 className="h-4 w-4 shrink-0 accent-amber-700"
                               />
-                              <span className="truncate">{canape.name}</span>
+                              <span className="whitespace-normal break-words">{canape.name}</span>
                             </label>
                             <span className="flex shrink-0 items-center gap-1">
                               <button
